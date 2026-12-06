@@ -1,0 +1,16 @@
+{
+  "name": "wavee-ai",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Wavee AI Video Studio",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "vercel": "^39.0.0"
+  }
+}

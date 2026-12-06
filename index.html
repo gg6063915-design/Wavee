@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03121b"><title>Wavee — AI Video Studio</title>
+<style>
+:root{--bg:#03121b;--panel:rgba(7,29,42,.82);--line:rgba(125,211,226,.16);--cyan:#62e7e5;--muted:#91aeb8;--white:#eafaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif;overflow-x:hidden}
+.ocean{position:fixed;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#07516a,#052b40 34%,#031722 68%,#020b12)}
+.ocean:before{content:"";position:absolute;inset:-30%;background:repeating-linear-gradient(105deg,transparent 0 90px,#4bdad609 92px,transparent 98px 180px);animation:current 24s linear infinite}
+.ocean:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#01080f22,transparent 40%,#00050c88)}
+@keyframes current{to{transform:translateX(120px) rotate(-8deg)}}
+.light{position:absolute;width:55vw;height:75vh;top:-35vh;left:22%;background:conic-gradient(from 180deg at 50% 0%,transparent 0 35deg,#53e4e812 42deg,transparent 53deg,#53e4e40d 70deg,transparent 85deg);filter:blur(20px);animation:beam 9s ease-in-out infinite alternate}
+@keyframes beam{to{transform:translateX(9vw) rotate(7deg);opacity:.55}}
+.bubble{position:absolute;bottom:-50px;border:1px solid #a4f6ff80;border-radius:50%;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(35px);opacity:0}}
+.shell{width:min(1120px,calc(100% - 32px));margin:auto}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:800;letter-spacing:-1px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#8af9ef,#1687a4);display:grid;place-items:center;color:#02202b}
+nav{display:flex;gap:25px;color:var(--muted);font-size:13px}nav a{color:inherit;text-decoration:none}.status{font-size:11px;color:#a8e7df;border:1px solid #65dfd344;padding:7px 11px;border-radius:30px;background:#1a55502b}
+.hero{text-align:center;padding:65px 0 35px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(42px,7vw,72px);line-height:1.02;letter-spacing:-3px;margin:16px 0}h1 span{background:linear-gradient(90deg,#d9ffff,#62e7e5,#58a9d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:570px;margin:auto;color:#a7c0ca}
+.workspace{display:grid;grid-template-columns:1.25fr .85fr;gap:17px;padding-bottom:60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;backdrop-filter:blur(18px);box-shadow:0 18px 70px #0005}
+.main-panel,.side-panel{padding:23px}.panel-title{font-size:15px;font-weight:700;margin:0 0 5px}.sub{color:var(--muted);font-size:12px;margin:0 0 18px}
+textarea{width:100%;min-height:145px;resize:vertical;background:#03131fbd;border:1px solid #285064;border-radius:12px;padding:15px;color:var(--white);font:14px/1.6 inherit;outline:none}
+textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #62e7e51c}textarea::placeholder{color:#66818d}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+label{display:block;color:#9bb6c0;font-size:11px;margin:0 0 7px}select{width:100%;background:#071d2a;color:#e8fbff;border:1px solid #294c5b;border-radius:9px;padding:11px 8px;outline:none}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.generate{padding:13px 18px;border-radius:10px;color:#03202a;font-weight:800;background:linear-gradient(100deg,#8af8e9,#4fc9dd);cursor:pointer;border:0}
+.generate:disabled{opacity:.55;cursor:wait}.hint{font-size:11px;color:#7895a0}
+.preview{aspect-ratio:16/10;border-radius:13px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 110%,#12647a,#062c41 55%,#03111b);border:1px solid #37647655;display:grid;place-items:center;text-align:center}
+.preview:before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,transparent 35%,#61e4e41a 36%,transparent 42%),repeating-linear-gradient(110deg,transparent 0 45px,#8af8e90a 47px,transparent 50px 90px);animation:current 18s linear infinite}
+.preview-inner{position:relative;z-index:1;width:100%;height:100%;display:grid;place-items:center}.placeholder{padding:15px}.play{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#b9ffff20;border:1px solid #b9ffff80;font-size:18px;margin:0 auto 10px}
+video{display:none;width:100%;height:100%;object-fit:contain;background:#000}.state{font-size:12px;color:#9ebbc5;margin-top:12px;min-height:18px}
+.progress{height:4px;background:#153442;border-radius:8px;margin-top:8px;overflow:hidden;display:none}.bar{height:100%;width:0;background:#69e8df;transition:width .4s}
+.note{font-size:11px;color:#7f9ca6;line-height:1.5;margin:16px 0 0}.download{display:none;color:var(--cyan);font-size:12px;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:22px 0 30px;color:#6f8d98;font-size:11px;display:flex;justify-content:space-between}
+@media(max-width:760px){.shell{width:calc(100% - 24px)}nav{display:none}.hero{padding:48px 0 28px}h1{letter-spacing:-2px}.workspace{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.main-panel,.side-panel{padding:18px}footer{gap:10px;flex-direction:column}}
+</style></head>
+<body><div class="ocean" id="ocean"><div class="light"></div></div>
+<div class="shell">
+<header><div class="brand"><div class="logo">≈</div>wavee</div><nav><a href="#studio">Студия</a><a href="#about">О проекте</a></nav><div class="status">● WAVE STUDIO / 0.2 ALPHA</div></header>
+<section class="hero"><div class="eyebrow">Create beyond the surface</div><h1>Твоя идея.<br><span>Живое видео.</span></h1><p>Опиши сцену — Wavee отправит запрос AI-модели и покажет готовый ролик прямо здесь.</p></section>
+<section class="workspace" id="studio">
+<div class="panel main-panel"><h2 class="panel-title">Создать видео</h2><p class="sub">Text-to-Video · Agnes AI · 720p</p>
+<textarea id="prompt" maxlength="1200" placeholder="Например: затонувший город на дне океана, медленно проплывающие скаты, лучи света сквозь толщу воды, плавное движение камеры..."></textarea>
+<div class="controls">
+<div><label for="ratio">Формат</label><select id="ratio"><option value="16:9">16:9 — Landscape</option><option value="9:16">9:16 — Portrait</option><option value="1:1">1:1 — Square</option></select></div>
+<div><label for="duration">Длительность</label><select id="duration"><option value="5">5 секунд</option><option value="8">8 секунд</option><option value="10">10 секунд</option><option value="12">12 секунд</option></select></div>
+<div><label for="style">Стиль</label><select id="style"><option>Кинематографичный</option><option>Фотореализм</option><option>Аниме</option><option>3D / CGI</option><option>Винтажная VHS</option></select></div>
+</div><div class="actions"><button class="generate" id="generate">✦ Сгенерировать видео</button><span class="hint">Может потребоваться ожидание в очереди</span></div></div>
+<aside class="panel side-panel"><h2 class="panel-title">Предпросмотр</h2><p class="sub">Готовое видео появится здесь</p>
+<div class="preview"><div class="preview-inner"><div class="placeholder" id="placeholder"><div class="play">▶</div><strong id="previewTitle">Глубже, чем кажется</strong><div class="sub" style="margin:5px 0 0">Тёмные воды · бесконечные возможности</div></div><video id="video" controls playsinline></video></div></div>
+<div class="state" id="state">Ожидание запроса</div><div class="progress" id="progress"><div class="bar" id="bar"></div></div><a class="download" id="download" download="wavee-video.mp4" target="_blank" rel="noopener">↗ Открыть / скачать видео</a>
+<p class="note">Генерация выполняется внешним сервисом Agnes AI. Доступность бесплатного тарифа и очередь зависят от провайдера.</p></aside>
+</section><footer id="about"><span>© 2026 Wavee Studio</span><span>Made for creators, below the surface.</span></footer>
+</div>
+<script>
+const ocean=document.getElementById('ocean');for(let i=0;i<26;i++){const b=document.createElement('i');b.className='bubble';b.style.left=Math.random()*100+'%';b.style.animationDuration=(9+Math.random()*15)+'s';b.style.animationDelay=(-Math.random()*18)+'s';b.style.opacity=.2+Math.random()*.55;b.style.width=b.style.height=(2+Math.random()*5)+'px';ocean.appendChild(b)}
+const $=id=>document.getElementById(id),btn=$('generate');
+function setState(t){$('state').textContent=t}
+function setProgress(n){$('progress').style.display='block';$('bar').style.width=n+'%'}
+async function poll(videoId){const started=Date.now();while(Date.now()-started<12*60*1000){await new Promise(r=>setTimeout(r,5000));const res=await fetch('/api/status?video_id='+encodeURIComponent(videoId));const data=await res.json();if(!res.ok)throw new Error(data.error||'Не удалось проверить статус');const s=String(data.status||'').toLowerCase();setState(data.message||('Статус: '+(s||'обработка')));if(s==='completed'||s==='succeeded'||s==='success'){if(!data.url)throw new Error('Провайдер завершил задачу, но не вернул ссылку на видео');$('video').src=data.url;$('video').style.display='block';$('placeholder').style.display='none';$('download').href=data.url;$('download').style.display='inline-block';setProgress(100);setState('Готово! Видео создано.');return}if(s==='failed'||s==='error')throw new Error(data.error||'Генерация завершилась ошибкой');}throw new Error('Истекло время ожидания. Попробуй проверить позже.')}
+btn.addEventListener('click',async()=>{const prompt=$('prompt').value.trim();if(!prompt){setState('Сначала напиши описание видео.');$('prompt').focus();return}
+btn.disabled=true;btn.textContent='◌ Отправляем запрос...';$('video').style.display='none';$('placeholder').style.display='block';$('download').style.display='none';$('previewTitle').textContent=prompt.slice(0,55);setProgress(5);
+try{const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,aspect_ratio:$('ratio').value,seconds:$('duration').value,style:$('style').value})});const data=await res.json();if(!res.ok)throw new Error(data.error||'Не удалось отправить запрос');if(!data.video_id)throw new Error('Провайдер не вернул video_id');setState('Задача создана. Ожидаем генерацию...');btn.textContent='◌ Генерация...';await poll(data.video_id)}catch(e){setState('Ошибка: '+e.message);setProgress(0)}finally{btn.disabled=false;btn.textContent='✦ Сгенерировать видео'}});
+</script></body></html>
